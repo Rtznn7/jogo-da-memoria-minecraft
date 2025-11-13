@@ -1,0 +1,199 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo da Memória</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("fundo mine.jpg") center center no-repeat;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .game-container {
+      text-align: center;
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+    }
+
+    h1 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .memory-game {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      gap: 15px;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    .memory-card {
+      width: 100px;
+      height: 100px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+      cursor: pointer;
+    }
+
+    .memory-card.flip {
+      transform: rotateY(180deg);
+    }
+
+    .front-face,
+    .back-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .front-face {
+      transform: rotateY(180deg);
+    }
+
+    .front-face img,
+    .back-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #restart-button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      background-color: #00db92da;
+      color: rgb(68, 37, 1);
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #restart-button:hover {
+      background-color: #ff3399;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game-container">
+    <h1>Jogo da Memória</h1>
+    <section class="memory-game"></section>
+    <button id="restart-button">Reiniciar</button>
+  </div>
+
+  <script>
+    const gameBoard = document.querySelector('.memory-game');
+    const restartButton = document.getElementById('restart-button');
+
+    // 🖼️ Coloque as imagens que quiser aqui
+    const cardImages = [
+      'arco.jpg',
+      'espada.jpg',
+      'diamante.jpg',
+      'coraçao.jpg',
+      'picareta.jpg',
+      'maça.jpg',
+      'poçao.jpg',
+      'cenoura.jpg'
+    ];
+
+    let hasFlippedCard = false;
+    let lockBoard = false;
+    let firstCard, secondCard;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function createBoard() {
+      gameBoard.innerHTML = '';
+      const gameCards = [...cardImages, ...cardImages];
+      shuffle(gameCards);
+
+      gameCards.forEach(imgSrc => {
+        const card = document.createElement('div');
+        card.classList.add('memory-card');
+        card.dataset.image = imgSrc;
+
+        card.innerHTML = `
+          <div class="front-face">
+            <img src="${imgSrc}" alt="Carta" />
+          </div>
+          <div class="back-face">
+            <img src="icone.jpg" alt="Verso da carta" />
+          </div>
+        `;
+
+        card.addEventListener('click', flipCard);
+        gameBoard.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (lockBoard) return;
+      if (this === firstCard) return;
+
+      this.classList.add('flip');
+
+      if (!hasFlippedCard) {
+        hasFlippedCard = true;
+        firstCard = this;
+        return;
+      }
+
+      secondCard = this;
+      lockBoard = true;
+      checkForMatch();
+    }
+
+    function checkForMatch() {
+      const isMatch = firstCard.dataset.image === secondCard.dataset.image;
+      isMatch ? disableCards() : unflipCards();
+    }
+
+    function disableCards() {
+      firstCard.removeEventListener('click', flipCard);
+      secondCard.removeEventListener('click', flipCard);
+      resetBoard();
+    }
+
+    function unflipCards() {
+      setTimeout(() => {
+        firstCard.classList.remove('flip');
+        secondCard.classList.remove('flip');
+        resetBoard();
+      }, 1000);
+    }
+
+    function resetBoard() {
+      [hasFlippedCard, lockBoard] = [false, false];
+      [firstCard, secondCard] = [null, null];
+    }
+
+    restartButton.addEventListener('click', createBoard);
+    createBoard();
+  </script>
+</body>
+</html>
